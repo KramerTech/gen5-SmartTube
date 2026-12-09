@@ -2,7 +2,7 @@
 
 [SmartTube](https://github.com/yuliskov/SmartTube), patched to run on Hyundai/Kia/Genesis Gen5W head units (Android 4.4.2, Telechips), as a [NEMESIS](https://github.com/xwtk/hmg_nemesis) package.
 
-> **Install [gen5-codec-patch](https://github.com/KramerTech/gen5-codec-patch) first.** This package depends on its `media.codecs` package, version 2.1 or newer, which is required for on-device video playback: without it, SmartTube's player can't query the unit's video decoders and nothing plays. NEMESIS 1.16 or newer checks for it and warns before installing SmartTube without it.
+> **Install [gen5-codec-patch](https://github.com/KramerTech/gen5-codec-patch) first.** This package depends on its `media.codecs` package, version 2.1 or newer, which is required for on-device video playback: without it, SmartTube's player can't query the unit's video decoders and nothing plays. NEMESIS checks for it and warns before installing SmartTube without it.
 
 ## What's different from upstream SmartTube
 
@@ -13,7 +13,7 @@
 
 ## Install
 
-You need NEMESIS 1.16 or newer.
+You need NEMESIS 1.17.3 or newer. Older NEMESIS refuses this package; update NEMESIS first (Manager → Check for updates).
 
 1. Install `media.codecs` 2.1+ from [gen5-codec-patch releases](https://github.com/KramerTech/gen5-codec-patch/releases) first. If you have an older version, update it first; older versions don't tell NEMESIS their version, so SmartTube shows as incompatible until you do. (An older SmartTube may say it was turned off in between; installing this one turns it back on.)
 2. Download SmartTube from [releases](https://github.com/KramerTech/gen5-SmartTube/releases). Each release has two zips:

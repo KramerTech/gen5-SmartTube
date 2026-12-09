@@ -95,9 +95,16 @@ cp -R "$HERE/package" "$stage"
 mkdir -p "$stage/app" "$stage/notices"
 cp "$work/SmartTube.apk" "$stage/app/SmartTube.apk"
 cp "$HERE"/notices/* "$stage/notices/"
-# changelog= is NEMESIS 1.17.3's "What's new" line: the notes' first line (the
-# tag subject in CI). NEMESIS refuses a package whose changelog is over 64
-# characters; older NEMESIS ignores the key.
+# favicon= (NEMESIS Store and package lists): SmartTube's own launcher icon, the
+# pre-Android-11 one KitKat shows. NEMESIS takes a PNG up to 256 KiB.
+icon=$work/src/res/mipmap-nodpi/app_icon.png
+[ -f "$icon" ] || die "upstream icon res/mipmap-nodpi/app_icon.png not found"
+[ "$(head -c 8 "$icon" | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a ] || die "upstream icon isn't a PNG"
+[ "$(wc -c < "$icon")" -le 262144 ] || die "upstream icon is over NEMESIS's 256 KiB favicon limit"
+cp "$icon" "$stage/icon.png"
+# changelog= is NEMESIS's "What's new" line: the notes' first line (the tag
+# subject in CI). NEMESIS refuses a package whose changelog is over 64
+# characters.
 changelog="SmartTube $up_name for Gen5W"
 if [ -n "$NOTES" ]; then
     first=$(grep -m1 -v '^[[:space:]]*$' "$NOTES" || true)
@@ -105,11 +112,12 @@ if [ -n "$NOTES" ]; then
     [ -n "$first" ] && changelog=$first
 fi
 [ ${#changelog} -le 64 ] || die "first line of the notes is over 64 characters (NEMESIS changelog limit): $changelog"
-python3 -I - "$stage/NEMESIS.data" "$pkgver" "$CODECS_MIN_VERSION" "$changelog" <<'EOF'
+python3 -I - "$stage/NEMESIS.data" "$pkgver" "$CODECS_MIN_VERSION" "$NEMESIS_MIN_VERSION" "$changelog" <<'EOF'
 import sys
-p, v, codecs, changelog = sys.argv[1:5]
+p, v, codecs, nemesis, changelog = sys.argv[1:6]
 s = open(p).read()
-for k, x in (("@PACKAGE_VERSION@", v), ("@CODECS_MIN_VERSION@", codecs), ("@CHANGELOG@", changelog)):
+for k, x in (("@PACKAGE_VERSION@", v), ("@CODECS_MIN_VERSION@", codecs),
+             ("@NEMESIS_MIN_VERSION@", nemesis), ("@CHANGELOG@", changelog)):
     assert k in s, k
     s = s.replace(k, x)
 open(p, "w").write(s)

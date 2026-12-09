@@ -22,9 +22,9 @@ INTERVAL=${NETGUARD_INTERVAL:-15}
 
 log() { echo "$(date '+%m-%d %H:%M:%S') $1"; }
 
-# CAP_NET_ADMIN (bit 12) in our effective set. Before NEMESIS 1.17.3,
-# `nemesis install` from adb shell started services with adbd's reduced set;
-# svcmgr, started by init, has all (as does 1.17.3's root daemon).
+# CAP_NET_ADMIN (bit 12) in our effective set. svcmgr, started by init, has
+# all; NEMESIS before 1.17.3 started services from adb shell with adbd's
+# reduced set, and restarting under svcmgr still covers anything like that.
 can_admin() {
     while read _k _v; do
         [ "$_k" = CapEff: ] || continue

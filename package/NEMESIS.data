@@ -1,12 +1,13 @@
 [nemesis]
-version=1.1
+version=1.3
 id=smarttube
 name=SmartTube
 type=application,service
 package-version=@PACKAGE_VERSION@
 short-desc=SmartTube for Gen5W head units
 changelog=@CHANGELOG@
-depends=media.codecs@>=@CODECS_MIN_VERSION@
+favicon=icon.png
+depends=media.codecs@>=@CODECS_MIN_VERSION@,usb-handler@>=@NEMESIS_MIN_VERSION@
 os=any
 models=any
 preuninstall=scripts/preun.sh

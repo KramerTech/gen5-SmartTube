@@ -84,9 +84,9 @@ jobs:
       - name: Release notes
         run: |
           . ./smarttube.conf
-          python3 -I - .github/release-body.md "$RUNNER_TEMP/notes.txt" dist/release-body.md "$CODECS_MIN_VERSION" <<'EOF'
+          python3 -I - .github/release-body.md "$RUNNER_TEMP/notes.txt" dist/release-body.md "$CODECS_MIN_VERSION" "$NEMESIS_MIN_VERSION" <<'EOF'
           import sys
-          tmpl, notes, out, codecs_min = sys.argv[1:5]
+          tmpl, notes, out, codecs_min, nemesis_min = sys.argv[1:6]
           body = open(tmpl).read()
           changes = open(notes).read().strip()
           subs = {
@@ -95,6 +95,7 @@ jobs:
               "@USBZIP@": "smarttube-${{ steps.tag.outputs.ver }}-gen5w.${{ steps.tag.outputs.rev }}-usb.zip",
               "@UPSTREAM_TAG@": "${{ steps.upstream.outputs.tag }}",
               "@CODECS_MIN_VERSION@": codecs_min,
+              "@NEMESIS_MIN_VERSION@": nemesis_min,
               "@CHANGES@": f"\n**Changes in this build:**\n\n{changes}\n" if changes else "",
           }
           for k, v in subs.items():
