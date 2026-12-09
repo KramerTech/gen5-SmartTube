@@ -95,11 +95,21 @@ cp -R "$HERE/package" "$stage"
 mkdir -p "$stage/app" "$stage/notices"
 cp "$work/SmartTube.apk" "$stage/app/SmartTube.apk"
 cp "$HERE"/notices/* "$stage/notices/"
-python3 -I - "$stage/NEMESIS.data" "$pkgver" "$CODECS_MIN_VERSION" <<'EOF'
+# changelog= is NEMESIS 1.17.3's "What's new" line: the notes' first line (the
+# tag subject in CI). NEMESIS refuses a package whose changelog is over 64
+# characters; older NEMESIS ignores the key.
+changelog="SmartTube $up_name for Gen5W"
+if [ -n "$NOTES" ]; then
+    first=$(grep -m1 -v '^[[:space:]]*$' "$NOTES" || true)
+    first=$(sed 's/^[[:space:]]*//; s/[[:space:]]*$//' <<< "$first")
+    [ -n "$first" ] && changelog=$first
+fi
+[ ${#changelog} -le 64 ] || die "first line of the notes is over 64 characters (NEMESIS changelog limit): $changelog"
+python3 -I - "$stage/NEMESIS.data" "$pkgver" "$CODECS_MIN_VERSION" "$changelog" <<'EOF'
 import sys
-p, v, codecs = sys.argv[1:4]
+p, v, codecs, changelog = sys.argv[1:5]
 s = open(p).read()
-for k, x in (("@PACKAGE_VERSION@", v), ("@CODECS_MIN_VERSION@", codecs)):
+for k, x in (("@PACKAGE_VERSION@", v), ("@CODECS_MIN_VERSION@", codecs), ("@CHANGELOG@", changelog)):
     assert k in s, k
     s = s.replace(k, x)
 open(p, "w").write(s)
