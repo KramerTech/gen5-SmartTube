@@ -33,8 +33,14 @@ Patches (each fails loudly if SmartTube changed underneath it):
      for ACTION_ENTER_REGULATION and does the same when the car leaves park
      (popup only if SmartTube was in use). Adds the normal-level
      AUTOMOTIVE_REGULATION permission.
+  8. Room in the main dex: upstream fills classes.dex to within a few method
+     references of the 64K limit (32.80: 65530), so the driving guard no
+     longer fits. The Checker Framework's annotation classes (org/
+     checkerframework, ~190 methods, referenced by nothing else in the main
+     dex and never needed at start-up) move to the second dex.
 """
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -403,6 +409,26 @@ def patch_driving_guard(root: Path) -> None:
     add_permission(root, "com.hkmc.permission.AUTOMOTIVE_REGULATION")
 
 
+def make_main_dex_room(root: Path) -> None:
+    src = root / "smali" / "org" / "checkerframework"
+    if not src.is_dir():
+        raise SystemExit("smali/org/checkerframework not found - SmartTube changed, find other classes to move out of the main dex")
+    rest = [
+        f for f in (root / "smali").rglob("*.smali")
+        if not f.is_relative_to(src) and "Lorg/checkerframework/" in f.read_text(encoding="utf-8")
+    ]
+    if rest:
+        raise SystemExit(f"{rest[0]} uses the Checker Framework - it may be needed before the second dex loads, re-check the main dex patch")
+    dst = root / "smali_classes2" / "org" / "checkerframework"
+    for f in sorted(src.rglob("*.smali")):
+        to = dst / f.relative_to(src)
+        if to.exists():
+            raise SystemExit(f"{to} already exists - re-check the main dex patch")
+        to.parent.mkdir(parents=True, exist_ok=True)
+        f.rename(to)
+    shutil.rmtree(src)
+
+
 def main() -> None:
     root, code = Path(sys.argv[1]), int(sys.argv[2])
     url = sys.argv[3] if len(sys.argv) > 3 else ""
@@ -413,7 +439,8 @@ def main() -> None:
     patch_edge_slide(root)
     patch_slider_layout(root)
     patch_driving_guard(root)
-    print(f"patched: GET_TASKS, Conscrypt, update_urls={url or '(empty: update check off)'}, versionCode={code}, edge-swipe back (+ relayout fix), driving guard")
+    make_main_dex_room(root)
+    print(f"patched: GET_TASKS, Conscrypt, update_urls={url or '(empty: update check off)'}, versionCode={code}, edge-swipe back (+ relayout fix), driving guard, main dex room")
 
 
 if __name__ == "__main__":
